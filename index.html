@@ -487,7 +487,7 @@
             </label>
             <div>
               <label for="excludeKeywordsInput" class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Skip Titles With Words</label>
-              <input id="excludeKeywordsInput" type="text" placeholder="intern, internship, unpaid" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-xs text-slate-900 dark:text-white" />
+              <input id="excludeKeywordsInput" type="text" placeholder="intern, internship, unpaid, java, sap, support" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-xs text-slate-900 dark:text-white" />
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
               <button id="saveAlertPrefsBtn" type="button" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold shadow-sm cursor-pointer">
@@ -1326,10 +1326,15 @@
       const titleLower = job.title.toLowerCase();
       const excludes = (state.excludeKeywords || "").split(",").map((x) => x.trim().toLowerCase()).filter(Boolean);
       if (excludes.some((w) => titleLower.includes(w))) return null;
+      const genericW = new Set(["data", "core", "analyst", "manager", "associate", "senior", "junior", "lead", "specialist", "consultant", "officer", "executive", "assistant", "head", "director", "engineer", "developer", "intern", "trainee"]);
       return state.rules.find((rule) => {
         if (!rule.active) return false;
-        const words = rule.role.trim().toLowerCase().split(/\s+/).filter((w) => w.length > 2);
-        const roleMatch = titleLower.includes(rule.role.trim().toLowerCase()) || (words.length >= 2 && words.filter((w) => titleLower.includes(w)).length >= 2);
+        const roleLow = rule.role.trim().toLowerCase();
+        const words = roleLow.split(/\s+/).filter((w) => w.length > 2);
+        const domainWords = words.filter((w) => !genericW.has(w));
+        const domainOk = domainWords.length === 0 || domainWords.some((dw) => new RegExp("\\b" + dw.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\b").test(titleLower));
+        const wordHits = words.filter((w) => new RegExp("\\b" + w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\b").test(titleLower)).length;
+        const roleMatch = domainOk && (titleLower.includes(roleLow) || (words.length >= 2 && wordHits >= 2));
         const regLower = job.region.toLowerCase();
         const regionMatch = rule.region === "Any" || regLower.includes(rule.region.toLowerCase()) || (rule.region === "Remote" && (regLower.includes("worldwide") || regLower.includes("india")));
         return roleMatch && regionMatch;
@@ -2245,6 +2250,12 @@
     });
 
     addRuleForm.addEventListener("submit", (e) => {
+      const rawRoleVal = (ruleRoleInput.value || "").trim().toLowerCase();
+      const genericSingle = new Set(["associate", "analyst", "developer", "engineer", "manager", "specialist", "consultant", "officer", "executive"]);
+      if (genericSingle.has(rawRoleVal)) {
+        showToast("Tip: Add a specific domain (e.g. 'Backend Associate' or 'Data Privacy Analyst') to avoid unrelated jobs.", "error");
+        return;
+      }
       e.preventDefault();
       const role = ruleRoleInput.value.trim();
       if (!role) { showToast("Enter a Job Role", "Pick or type a role first.", false); return; }
