@@ -1292,7 +1292,7 @@
         salaryLpa: job.salaryLpa || 0, salaryText: job.salaryText || "",
         expLevel: job.expLevel || "", postedHoursAgo: job.postedHoursAgo ?? null,
         url: job.url || "", applyEmail: job.applyEmail || "", cvName: job.cvName, coverNote, method: targetInfo,
-        status: "Applied", notes: "", time, appliedAt: Date.now()
+        status: "Applied", notes: "", appliedDate: new Date(Date.now() + 5.5 * 3600 * 1000).toISOString().slice(0, 10), time, appliedAt: Date.now()
       });
       if (state.emailAlertsOn) {
         addNotification(isAuto ? `Auto-Applied: ${job.title}` : `Applied: ${job.title}`, `${job.company} (${job.region}) · CV: ${job.cvName}`, true);
@@ -1423,10 +1423,30 @@
             addNotification(`Below ${minReq}% Threshold: ${job.title}`, `${job.company} scored ${matchScore}% (added to Portal Queue for review).`, false);
           } else if (job.applyType === "portal") {
             queuePortalJob(job);
-          } else if (state.autoApply && state.applied.length < (state.maxDailyApplies || 15)) {
-            applyToJob(job, true, "Auto-Applied");
           } else if (state.autoApply) {
-            addNotification(`Daily Cap Reached (${state.maxDailyApplies || 15})`, `${job.title} at ${job.company} saved for manual review.`, false);
+            const nowIst = new Date(Date.now() + 5.5 * 3600 * 1000);
+            const todayIst = nowIst.toISOString().slice(0, 10);
+            const usedTodayScan = (state.autoApplyDaily && state.autoApplyDaily.date === todayIst) ? Number(state.autoApplyDaily.count || 0) : 0;
+            const istDay = nowIst.getUTCDay();
+            const istMins = nowIst.getUTCHours() * 60 + nowIst.getUTCMinutes();
+            const inBizHours = (istDay >= 1 && istDay <= 6) && (istMins >= 9 * 60 && istMins <= 18 * 60 + 30);
+            if (usedTodayScan >= (state.maxDailyApplies || 15)) {
+              queuePortalJob(job);
+              addNotification(`Daily Cap Reached (${state.maxDailyApplies || 15})`, `${job.title} at ${job.company} saved for manual review.`, false);
+            } else if (state.businessHoursOnly && !inBizHours) {
+              state.pendingAutoApply = state.pendingAutoApply || [];
+              if (!state.pendingAutoApply.some((x) => x.url === job.url)) {
+                state.pendingAutoApply.unshift({
+                  id: job.id, title: job.title, company: job.company, region: job.region,
+                  url: job.url, hr_email: job.applyEmail || "", cover: job.coverNote || "",
+                  cv_file: job.cvName || "", summary: job.summary || "", skills: job.skills || "",
+                  matchScore: job.matchScore || 75, queuedAt: Math.floor(Date.now() / 1000)
+                });
+              }
+              addNotification(`Queued for Business Hours: ${job.title}`, `${job.company} will auto-apply Mon–Sat 9 AM–6:30 PM IST.`, false);
+            } else {
+              applyToJob(job, true, "Auto-Applied");
+            }
           } else {
             addNotification(`New Match: ${job.title}`, `${job.company} (${job.region})`, false);
             showToast("New Job Match", `${job.title} at ${job.company}`, false);
@@ -1743,7 +1763,7 @@
       if (dailyCapBarText && dailyCapBarFill) {
         const capVal = Number(state.maxDailyApplies || 15);
         const todayIso = new Date().toISOString().slice(0, 10);
-        const usedToday = (state.autoApplyDaily && state.autoApplyDaily.date === todayIso) ? Number(state.autoApplyDaily.count || 0) : state.applied.length;
+        const usedToday = (state.autoApplyDaily && state.autoApplyDaily.date === todayIso) ? Number(state.autoApplyDaily.count || 0) : 0;
         const pct = Math.min(100, Math.round((usedToday / Math.max(1, capVal)) * 100));
         dailyCapBarText.textContent = `${usedToday} / ${capVal} used today`;
         dailyCapBarFill.style.width = `${pct}%`;
@@ -1935,8 +1955,10 @@
       appliedList.innerHTML = filtered.length === 0
         ? `<div class="md:col-span-2 text-xs text-slate-500 bg-slate-50 dark:bg-slate-950/60 rounded-xl p-5 text-center border border-dashed border-slate-200 dark:border-slate-800">No applications logged yet.</div>`
         : filtered.map((app) => {
-          const daysOld = Math.floor((Date.now() - (app.appliedAt || Date.now())) / 86400000);
+          const appliedMs = app.appliedAt ? (app.appliedAt < 1e12 ? app.appliedAt * 1000 : app.appliedAt) : Date.now();
+          const daysOld = Math.max(0, Math.floor((Date.now() - appliedMs) / 86400000));
           const followText = daysOld >= 7 ? "Follow up now!" : `Follow-up in ${7 - daysOld}d`;
+          const appliedDateLabel = app.appliedDate || (app.appliedAt ? new Date(appliedMs + 5.5 * 3600 * 1000).toISOString().slice(0, 10) : "");
           const curStatus = app.status || "Applied";
           return `
           <div class="rounded-xl border border-slate-200 dark:border-slate-800 p-3.5 space-y-2.5">
@@ -1948,7 +1970,7 @@
               </div>
               <div class="text-right shrink-0 flex flex-col items-end gap-1.5">
                 <span class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-emerald-500/15 text-emerald-600 dark:text-emerald-300">${escapeHtml(app.method)}</span>
-                <div class="text-[11px] ${daysOld >= 7 ? "text-amber-500 font-semibold" : "text-slate-400"}">${app.time} · ${followText}</div>
+                <div class="text-[11px] ${daysOld >= 7 ? "text-amber-500 font-semibold" : "text-slate-400"}">${appliedDateLabel ? `Applied ${escapeHtml(appliedDateLabel)} · ` : ""}${escapeHtml(app.time || "")} · ${followText}</div>
               </div>
             </div>
             <div id="appliedSummary-${app.id}" class="hidden text-[11px] text-slate-600 dark:text-slate-300 bg-slate-50 dark:bg-slate-950/70 rounded-xl p-3 border border-slate-200 dark:border-slate-800 space-y-1.5">
@@ -2422,7 +2444,7 @@
       const copyCvBtn = e.target.closest("[data-copy-applied-cv]");
       if (copyCvBtn) {
         const item = state.applied.find((a) => a.id === copyCvBtn.getAttribute("data-copy-applied-cv"));
-        if (item) copyTextSafe(buildTailoredCvSnippet(item), "Tailored CV summary");
+        if (item) copyTextSafe(item.tailoredCvText || buildTailoredCvSnippet(item), item.tailoredCvText ? "AI Tailored CV bullets" : "Tailored CV summary");
         return;
       }
       const copyBtn = e.target.closest("[data-copy-applied-note]");
