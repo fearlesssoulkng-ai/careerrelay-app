@@ -47,6 +47,105 @@
     html[data-accent="emerald"] .text-indigo-600 { color: #059669 !important; }
     html[data-accent="violet"] .bg-indigo-600 { background-color: #7c3aed !important; }
     html[data-accent="violet"] .text-indigo-600 { color: #7c3aed !important; }
+    /* === AI Frosted Glass Theme (Trial) === */
+    @keyframes auroraDrift {
+      0% { transform: translate3d(-4%, -3%, 0) scale(1); }
+      50% { transform: translate3d(4%, 3%, 0) scale(1.06); }
+      100% { transform: translate3d(-2%, 5%, 0) scale(1.02); }
+    }
+    @keyframes glassBarFlow {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+    @keyframes aiGlowPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(99, 102, 241, 0.25); }
+      50% { box-shadow: 0 0 14px 2px rgba(56, 189, 248, 0.35); }
+    }
+    html[data-glass="true"]:not(.dark) body {
+      background-color: #eef2ff !important;
+      background-image: none !important;
+    }
+    html[data-glass="true"].dark body {
+      background-color: #060913 !important;
+      background-image: none !important;
+    }
+    html[data-glass="true"] body::before {
+      content: "";
+      position: fixed;
+      inset: -25%;
+      z-index: -1;
+      pointer-events: none;
+      background-image:
+        radial-gradient(circle at 20% 20%, rgba(99, 102, 241, 0.26) 0%, transparent 42%),
+        radial-gradient(circle at 80% 25%, rgba(6, 182, 212, 0.22) 0%, transparent 40%),
+        radial-gradient(circle at 55% 80%, rgba(168, 85, 247, 0.20) 0%, transparent 45%);
+      animation: auroraDrift 22s ease-in-out infinite alternate;
+      will-change: transform;
+    }
+    html[data-glass="true"][data-accent="ocean"] body::before {
+      background-image:
+        radial-gradient(circle at 20% 20%, rgba(14, 165, 233, 0.28) 0%, transparent 42%),
+        radial-gradient(circle at 80% 25%, rgba(6, 182, 212, 0.24) 0%, transparent 40%),
+        radial-gradient(circle at 55% 80%, rgba(59, 130, 246, 0.20) 0%, transparent 45%);
+    }
+    html[data-glass="true"][data-accent="emerald"] body::before {
+      background-image:
+        radial-gradient(circle at 20% 20%, rgba(16, 185, 129, 0.26) 0%, transparent 42%),
+        radial-gradient(circle at 80% 25%, rgba(20, 184, 166, 0.22) 0%, transparent 40%),
+        radial-gradient(circle at 55% 80%, rgba(6, 182, 212, 0.18) 0%, transparent 45%);
+    }
+    html[data-glass="true"][data-accent="violet"] body::before {
+      background-image:
+        radial-gradient(circle at 20% 20%, rgba(139, 92, 246, 0.28) 0%, transparent 42%),
+        radial-gradient(circle at 80% 25%, rgba(217, 70, 239, 0.22) 0%, transparent 40%),
+        radial-gradient(circle at 55% 80%, rgba(99, 102, 241, 0.20) 0%, transparent 45%);
+    }
+    html[data-glass="true"]:not(.dark) .bg-white,
+    html[data-glass="true"]:not(.dark) .bg-white\/95,
+    html[data-glass="true"]:not(.dark) .bg-white\/90,
+    html[data-glass="true"]:not(.dark) .bg-slate-50 {
+      background-color: rgba(255, 255, 255, 0.62) !important;
+      backdrop-filter: blur(14px) saturate(160%);
+      -webkit-backdrop-filter: blur(14px) saturate(160%);
+      border-color: rgba(255, 255, 255, 0.72) !important;
+      box-shadow: 0 8px 28px rgba(15, 23, 42, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+    }
+    html[data-glass="true"].dark .dark\:bg-slate-900,
+    html[data-glass="true"].dark .dark\:bg-slate-900\/95,
+    html[data-glass="true"].dark .dark\:bg-slate-900\/85,
+    html[data-glass="true"].dark .dark\:bg-slate-900\/70,
+    html[data-glass="true"].dark .dark\:bg-slate-800\/60 {
+      background-color: rgba(15, 23, 42, 0.54) !important;
+      backdrop-filter: blur(14px) saturate(160%);
+      -webkit-backdrop-filter: blur(14px) saturate(160%);
+      border-color: rgba(255, 255, 255, 0.12) !important;
+      box-shadow: 0 10px 32px rgba(2, 6, 23, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    }
+    html[data-glass="true"] .rounded-2xl {
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease, border-color 0.22s ease;
+    }
+    @media (hover: hover) {
+      html[data-glass="true"] .rounded-2xl:hover {
+        transform: translateY(-2px);
+      }
+    }
+    html[data-glass="true"] .h-1\.5 > div,
+    html[data-glass="true"] .h-2 > div {
+      background-size: 200% 100%;
+      animation: glassBarFlow 4s ease infinite;
+    }
+    html[data-glass="true"] #liveStatusBadge {
+      animation: aiGlowPulse 3.2s ease-in-out infinite;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html[data-glass="true"] body::before,
+      html[data-glass="true"] .h-1\.5 > div,
+      html[data-glass="true"] .h-2 > div,
+      html[data-glass="true"] #liveStatusBadge {
+        animation: none !important;
+      }
+    }
     .animate-slide-in { animation: slideIn 0.22s ease-out forwards; }
   </style>
 </head>
@@ -117,6 +216,15 @@
             <p class="text-[10px] text-slate-400 mt-1">Tags: {{company}}, {{role}}, {{region}}, {{skills}}, {{name}}, {{email}}</p>
           </div>
                     <div>
+            <div class="flex items-center justify-between gap-2 mb-3 p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/50">
+              <div>
+                <div class="text-xs font-semibold text-slate-800 dark:text-slate-100">✨ Glass UI (AI Frosted Theme)</div>
+                <div class="text-[10px] text-slate-500 dark:text-slate-400">Translucent panes &amp; ambient aurora glow (Trial)</div>
+              </div>
+              <button type="button" id="glassUiToggleBtn" role="switch" aria-checked="true" class="relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent bg-indigo-600 transition-colors duration-200 focus:outline-none">
+                <span id="glassUiToggleKnob" class="pointer-events-none inline-block h-5 w-5 translate-x-5 transform rounded-full bg-white shadow transition duration-200"></span>
+              </button>
+            </div>
             <label class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1.5">App Accent Color</label>
             <div id="accentColorPicker" class="grid grid-cols-4 gap-1.5">
               <button type="button" data-accent-pick="indigo" class="py-1.5 rounded-lg border border-indigo-400 bg-indigo-600 text-white text-[10px] font-bold cursor-pointer">Indigo</button>
@@ -802,6 +910,7 @@
         coverLetterTemplate: DEFAULT_COVER_TEMPLATE,
         avatarDataUrl: "",
         accentTheme: "indigo",
+        glassUi: true,
         notifReadCount: 0,
         autoApply: true,
         schedulerOn: true,
@@ -1039,6 +1148,8 @@
     const clearNotifBtn = document.getElementById("clearNotifBtn");
     const markReadNotifBtn = document.getElementById("markReadNotifBtn");
     const accentColorPicker = document.getElementById("accentColorPicker");
+    const glassUiToggleBtn = document.getElementById("glassUiToggleBtn");
+    const glassUiToggleKnob = document.getElementById("glassUiToggleKnob");
     const appliedSubTabs = document.getElementById("appliedSubTabs");
     const appliedViewToggleWrap = document.getElementById("appliedViewToggleWrap");
     const portalSubSection = document.getElementById("portalSubSection");
@@ -1163,6 +1274,16 @@
       const isDark = state.theme !== "light";
       document.documentElement.classList.toggle("dark", isDark);
       document.documentElement.setAttribute("data-accent", state.accentTheme || "indigo");
+      const isGlass = state.glassUi !== false;
+      document.documentElement.setAttribute("data-glass", isGlass ? "true" : "false");
+      if (glassUiToggleBtn && glassUiToggleKnob) {
+        glassUiToggleBtn.setAttribute("aria-checked", isGlass ? "true" : "false");
+        glassUiToggleBtn.classList.toggle("bg-indigo-600", isGlass);
+        glassUiToggleBtn.classList.toggle("bg-slate-300", !isGlass);
+        glassUiToggleBtn.classList.toggle("dark:bg-slate-600", !isGlass);
+        glassUiToggleKnob.classList.toggle("translate-x-5", isGlass);
+        glassUiToggleKnob.classList.toggle("translate-x-0", !isGlass);
+      }
       themeIcon.textContent = isDark ? "☀️" : "🌙";
       authThemeBtn.textContent = isDark ? "☀️" : "🌙";
     }
@@ -2427,6 +2548,11 @@
     recheckFromNotifBtn.addEventListener("click", () => { notifDrawer.classList.add("hidden"); checkForNewJobs(); });
     clearNotifBtn.addEventListener("click", () => { state.notifications = []; state.notifReadCount = 0; persistCurrentUser(); render(); });
     if (markReadNotifBtn) markReadNotifBtn.addEventListener("click", () => { state.notifReadCount = state.notifications.length; persistCurrentUser(); render(); showToast("Marked Read ✓", "Notification badge cleared.", true); });
+    if (glassUiToggleBtn) glassUiToggleBtn.addEventListener("click", () => {
+      state.glassUi = state.glassUi === false;
+      applyTheme(); persistCurrentUser();
+      showToast(state.glassUi ? "Glass UI Enabled ✨" : "Standard UI Enabled", state.glassUi ? "Frosted AI theme is active. Toggle off anytime in My Profile." : "Switched back to solid card surfaces.", true);
+    });
     if (accentColorPicker) accentColorPicker.addEventListener("click", (e) => {
       const btn = e.target.closest("[data-accent-pick]");
       if (!btn) return;
