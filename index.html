@@ -35,6 +35,18 @@
         radial-gradient(at 100% 0%, rgba(16, 185, 129, 0.10) 0px, transparent 45%);
     }
     @keyframes slideIn { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: translateY(0); } }
+    html[data-accent="ocean"]:not(.dark) body { background-image: radial-gradient(at 0% 0%, rgba(14, 165, 233, 0.11) 0px, transparent 50%), radial-gradient(at 100% 0%, rgba(6, 182, 212, 0.10) 0px, transparent 45%); }
+    html[data-accent="ocean"].dark body { background-image: radial-gradient(at 0% 0%, rgba(14, 165, 233, 0.16) 0px, transparent 50%), radial-gradient(at 100% 0%, rgba(6, 182, 212, 0.12) 0px, transparent 45%); }
+    html[data-accent="emerald"]:not(.dark) body { background-image: radial-gradient(at 0% 0%, rgba(16, 185, 129, 0.11) 0px, transparent 50%), radial-gradient(at 100% 0%, rgba(20, 184, 166, 0.10) 0px, transparent 45%); }
+    html[data-accent="emerald"].dark body { background-image: radial-gradient(at 0% 0%, rgba(16, 185, 129, 0.16) 0px, transparent 50%), radial-gradient(at 100% 0%, rgba(20, 184, 166, 0.12) 0px, transparent 45%); }
+    html[data-accent="violet"]:not(.dark) body { background-image: radial-gradient(at 0% 0%, rgba(139, 92, 246, 0.11) 0px, transparent 50%), radial-gradient(at 100% 0%, rgba(217, 70, 239, 0.09) 0px, transparent 45%); }
+    html[data-accent="violet"].dark body { background-image: radial-gradient(at 0% 0%, rgba(139, 92, 246, 0.16) 0px, transparent 50%), radial-gradient(at 100% 0%, rgba(217, 70, 239, 0.12) 0px, transparent 45%); }
+    html[data-accent="ocean"] .bg-indigo-600 { background-color: #0284c7 !important; }
+    html[data-accent="ocean"] .text-indigo-600 { color: #0284c7 !important; }
+    html[data-accent="emerald"] .bg-indigo-600 { background-color: #059669 !important; }
+    html[data-accent="emerald"] .text-indigo-600 { color: #059669 !important; }
+    html[data-accent="violet"] .bg-indigo-600 { background-color: #7c3aed !important; }
+    html[data-accent="violet"] .text-indigo-600 { color: #7c3aed !important; }
     .animate-slide-in { animation: slideIn 0.22s ease-out forwards; }
   </style>
 </head>
@@ -104,6 +116,15 @@
             <textarea id="profileCoverTemplate" rows="5" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-[11px] leading-relaxed text-slate-900 dark:text-white"></textarea>
             <p class="text-[10px] text-slate-400 mt-1">Tags: {{company}}, {{role}}, {{region}}, {{skills}}, {{name}}, {{email}}</p>
           </div>
+                    <div>
+            <label class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1.5">App Accent Color</label>
+            <div id="accentColorPicker" class="grid grid-cols-4 gap-1.5">
+              <button type="button" data-accent-pick="indigo" class="py-1.5 rounded-lg border border-indigo-400 bg-indigo-600 text-white text-[10px] font-bold cursor-pointer">Indigo</button>
+              <button type="button" data-accent-pick="ocean" class="py-1.5 rounded-lg border border-sky-400 bg-sky-600 text-white text-[10px] font-bold cursor-pointer">Ocean</button>
+              <button type="button" data-accent-pick="emerald" class="py-1.5 rounded-lg border border-emerald-400 bg-emerald-600 text-white text-[10px] font-bold cursor-pointer">Emerald</button>
+              <button type="button" data-accent-pick="violet" class="py-1.5 rounded-lg border border-violet-400 bg-violet-600 text-white text-[10px] font-bold cursor-pointer">Violet</button>
+            </div>
+          </div>
           <button type="submit" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold cursor-pointer shadow-sm">Save Profile</button>
         </form>
       </div>
@@ -127,7 +148,7 @@
       <div id="notifList" class="flex-1 overflow-y-auto py-4 space-y-3"></div>
       <div class="pt-3 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2">
         <button id="recheckFromNotifBtn" type="button" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold cursor-pointer">Recheck Jobs Now</button>
-        <button id="clearNotifBtn" type="button" class="px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-xs font-semibold cursor-pointer">Clear All</button>
+        <div class="flex items-center gap-2"><button id="markReadNotifBtn" type="button" class="px-3 py-2 rounded-xl bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-xs font-semibold cursor-pointer">Mark Read</button><button id="clearNotifBtn" type="button" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-xs font-semibold cursor-pointer">Clear All</button></div>
       </div>
     </div>
   </div>
@@ -548,14 +569,25 @@
       </div>
 
       <!-- TAB 3: APPLIED & PORTALS -->
-      <div id="panelApplied" class="hidden space-y-6">
-        <section class="bg-white/90 dark:bg-slate-900/80 border border-amber-200 dark:border-amber-500/30 rounded-2xl p-5 shadow-sm">
+      <div id="panelApplied" class="hidden space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div id="appliedSubTabs" class="inline-flex bg-slate-200/70 dark:bg-slate-900 p-1 rounded-xl border border-slate-200 dark:border-slate-800">
+            <button type="button" data-subtab="portals" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-indigo-600 text-slate-900 dark:text-white shadow-sm cursor-pointer">Portals (<span id="subTabPortalCount">0</span>)</button>
+            <button type="button" data-subtab="applied" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-400 cursor-pointer">Applied (<span id="subTabAppliedCount">0</span>)</button>
+            <button type="button" data-subtab="archived" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-400 cursor-pointer">Archived (<span id="subTabArchivedCount">0</span>)</button>
+          </div>
+          <div id="appliedViewToggleWrap" class="hidden inline-flex bg-slate-200/70 dark:bg-slate-900 p-1 rounded-xl border border-slate-200 dark:border-slate-800">
+            <button type="button" data-appview="list" class="px-3 py-1 rounded-lg text-[11px] font-semibold bg-white dark:bg-indigo-600 text-slate-900 dark:text-white shadow-sm cursor-pointer">List</button>
+            <button type="button" data-appview="kanban" class="px-3 py-1 rounded-lg text-[11px] font-semibold text-slate-600 dark:text-slate-400 cursor-pointer">Kanban Board</button>
+          </div>
+        </div>
+        <section id="portalSubSection" class="bg-white/90 dark:bg-slate-900/80 border border-amber-200 dark:border-amber-500/30 rounded-2xl p-5 shadow-sm">
           <div class="flex items-center justify-between mb-3">
             <div>
               <h2 class="text-base font-bold text-slate-900 dark:text-white">Company Portals (1-Click Apply)</h2>
               <p class="text-xs text-slate-500 dark:text-slate-400">Jobs that require applying directly on the company's website.</p>
             </div>
-            <button id="clearPortalBtn" type="button" class="text-xs font-medium text-slate-500 hover:text-slate-900 dark:hover:text-white cursor-pointer">Clear</button>
+            <div class="flex items-center gap-3"><button id="clearStalePortalBtn" type="button" class="text-xs font-medium text-amber-600 dark:text-amber-400 hover:underline cursor-pointer">Clear &gt;14d Old</button><button id="clearPortalBtn" type="button" class="text-xs font-medium text-slate-500 hover:text-slate-900 dark:hover:text-white cursor-pointer">Clear</button></div>
           </div>
           <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
             <div class="flex flex-wrap items-center gap-1.5" id="portalFilterChips">
@@ -582,7 +614,7 @@
           <div id="pendingAutoApplyList" class="grid grid-cols-1 md:grid-cols-2 gap-3 mt-3"></div>
         </section>
 
-        <section class="bg-white/95 dark:bg-slate-900/85 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm">
+        <section id="appliedHistorySection" class="hidden bg-white/95 dark:bg-slate-900/85 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm">
           <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
             <h2 class="text-base font-bold text-slate-900 dark:text-white">Applied Jobs History</h2>
             <div class="flex items-center gap-3">
@@ -602,6 +634,7 @@
       <button id="mobTabCvsBtn" type="button" class="flex flex-col items-center py-1 rounded-xl text-[11px] font-semibold text-slate-500 dark:text-slate-400 cursor-pointer"><span>📄</span><span>CVs &amp; Alerts</span></button>
       <button id="mobTabAppliedBtn" type="button" class="flex flex-col items-center py-1 rounded-xl text-[11px] font-semibold text-slate-500 dark:text-slate-400 cursor-pointer"><span>🚀</span><span>Portals</span></button>
     </nav>
+    <button id="scrollTopBtn" type="button" class="hidden fixed bottom-20 sm:bottom-6 right-4 z-40 px-3 py-2 rounded-full bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold shadow-lg cursor-pointer transition-all">↑ Top</button>
     <footer class="max-w-6xl w-full mx-auto px-4 py-4 border-t border-slate-200 dark:border-slate-800/80 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500 dark:text-slate-400">
       <span>CareerRelay — Smart Multi-CV Job Matching</span>
       <div class="flex items-center gap-3">
@@ -768,6 +801,8 @@
         expectedCtc: "",
         coverLetterTemplate: DEFAULT_COVER_TEMPLATE,
         avatarDataUrl: "",
+        accentTheme: "indigo",
+        notifReadCount: 0,
         autoApply: true,
         schedulerOn: true,
         intervalSec: 1800,
@@ -1002,6 +1037,19 @@
     const notifList = document.getElementById("notifList");
     const recheckFromNotifBtn = document.getElementById("recheckFromNotifBtn");
     const clearNotifBtn = document.getElementById("clearNotifBtn");
+    const markReadNotifBtn = document.getElementById("markReadNotifBtn");
+    const accentColorPicker = document.getElementById("accentColorPicker");
+    const appliedSubTabs = document.getElementById("appliedSubTabs");
+    const appliedViewToggleWrap = document.getElementById("appliedViewToggleWrap");
+    const portalSubSection = document.getElementById("portalSubSection");
+    const appliedHistorySection = document.getElementById("appliedHistorySection");
+    const archivedPortalDetails = document.getElementById("archivedPortalDetails");
+    const subTabPortalCount = document.getElementById("subTabPortalCount");
+    const subTabAppliedCount = document.getElementById("subTabAppliedCount");
+    const subTabArchivedCount = document.getElementById("subTabArchivedCount");
+    const scrollTopBtn = document.getElementById("scrollTopBtn");
+    let currentAppliedSubTab = "portals";
+    let currentAppliedView = "list";
 
     const tabRadarBtn = document.getElementById("tabRadarBtn");
     const tabCvsBtn = document.getElementById("tabCvsBtn");
@@ -1079,6 +1127,7 @@
     const archivedPortalList = document.getElementById("archivedPortalList");
     const archivedPortalCount = document.getElementById("archivedPortalCount");
     const clearPortalBtn = document.getElementById("clearPortalBtn");
+    const clearStalePortalBtn = document.getElementById("clearStalePortalBtn");
     const clearFeedBtn = document.getElementById("clearFeedBtn");
     const appliedList = document.getElementById("appliedList");
     const appliedStatusSummary = document.getElementById("appliedStatusSummary");
@@ -1113,6 +1162,7 @@
     function applyTheme() {
       const isDark = state.theme !== "light";
       document.documentElement.classList.toggle("dark", isDark);
+      document.documentElement.setAttribute("data-accent", state.accentTheme || "indigo");
       themeIcon.textContent = isDark ? "☀️" : "🌙";
       authThemeBtn.textContent = isDark ? "☀️" : "🌙";
     }
@@ -1381,15 +1431,16 @@
       const titleLower = job.title.toLowerCase();
       const excludes = (state.excludeKeywords || "").split(",").map((x) => x.trim().toLowerCase()).filter(Boolean);
       if (excludes.some((w) => titleLower.includes(w))) return null;
+      const matchTitle = titleLower.replace(/\b(?:\d+\s*(?:year|yr|month|mo)s?\s+contract(?:\s+to\s+hire)?|contract[\s-]+to[\s-]+hire|on\s+contract|contract\s+(?:basis|role|position|job|staffing|worker)|fixed[\s-]+term\s+contract|temporary\s+contract|c2h|contractual)\b/g, " ");
       const genericW = new Set(["data", "core", "analyst", "manager", "associate", "senior", "junior", "lead", "specialist", "consultant", "officer", "executive", "assistant", "head", "director", "engineer", "developer", "intern", "trainee"]);
       return state.rules.find((rule) => {
         if (!rule.active) return false;
         const roleLow = rule.role.trim().toLowerCase();
         const words = roleLow.split(/\s+/).filter((w) => w.length > 2);
         const domainWords = words.filter((w) => !genericW.has(w));
-        const domainOk = domainWords.length === 0 || domainWords.some((dw) => new RegExp("\\b" + dw.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\b").test(titleLower));
-        const wordHits = words.filter((w) => new RegExp("\\b" + w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\b").test(titleLower)).length;
-        const roleMatch = domainOk && (titleLower.includes(roleLow) || (words.length >= 2 && wordHits >= 2));
+        const domainOk = domainWords.length === 0 || domainWords.some((dw) => new RegExp("\\b" + dw.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\b").test(matchTitle));
+        const wordHits = words.filter((w) => new RegExp("\\b" + w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\b").test(matchTitle)).length;
+        const roleMatch = domainOk && (matchTitle.includes(roleLow) || (words.length >= 2 && wordHits >= 2));
         const regLower = job.region.toLowerCase();
         const regionMatch = rule.region === "Any" || regLower.includes(rule.region.toLowerCase()) || (rule.region === "Remote" && (regLower.includes("worldwide") || regLower.includes("india")));
         return roleMatch && regionMatch;
@@ -1634,6 +1685,9 @@
     }
 
     async function checkForNewJobs() {
+      if (jobFeedList) {
+        jobFeedList.innerHTML = [1, 2].map(() => `<div class="rounded-xl border border-slate-200 dark:border-slate-800 p-4 animate-pulse space-y-2"><div class="h-4 bg-slate-200 dark:bg-slate-800 rounded w-2/3"></div><div class="h-3 bg-slate-200 dark:bg-slate-800 rounded w-1/2"></div><div class="h-3 bg-slate-200 dark:bg-slate-800 rounded w-5/6"></div></div>`).join("");
+      }
       if (await checkUserPausedStatus()) {
         showToast("Account Paused", "Your account is paused by the admin.", false);
         return;
@@ -1857,7 +1911,7 @@
         dailyCapBarText.textContent = `${usedToday} / ${capVal} used today`;
         dailyCapBarFill.style.width = `${pct}%`;
       }
-      notifCountBadge.textContent = state.notifications.length;
+      const unreadCount = Math.max(0, state.notifications.length - (state.notifReadCount || 0)); notifCountBadge.textContent = unreadCount; notifCountBadge.classList.toggle("hidden", unreadCount === 0);
 
       if (skillGapList) {
         const gapCounts = {};
@@ -1927,7 +1981,13 @@
                 <a href="${links.googleJobsUrl}" target="_blank" rel="noopener noreferrer" class="text-rose-600 dark:text-rose-400 hover:underline font-medium">Google Jobs ↗</a>
               </div>
             </div>
-            <div class="flex items-center gap-2 shrink-0">
+            <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+              <select data-edit-rule-region="${rule.id}" class="rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-2 py-1 text-[11px] text-slate-700 dark:text-slate-200">
+                ${["Pune","Mumbai","Bengaluru","Hyderabad","Delhi NCR","Gurugram","Noida","Chennai","Kolkata","Remote","Any"].map((c) => `<option value="${c}" ${rule.region === c ? "selected" : ""}>${c}</option>`).join("")}
+              </select>
+              <select data-edit-rule-cv="${rule.id}" class="rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-2 py-1 text-[11px] text-slate-700 dark:text-slate-200 max-w-[120px]">
+                ${state.cvs.map((cv) => `<option value="${cv.id}" ${rule.cvId === cv.id ? "selected" : ""}>${escapeHtml(cv.name)}</option>`).join("") || `<option value="">No CV</option>`}
+              </select>
               <button type="button" data-toggle-rule="${rule.id}" class="px-2.5 py-1 rounded-lg text-xs font-semibold cursor-pointer ${rule.active ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300" : "bg-slate-200 dark:bg-slate-800 text-slate-500"}">${rule.active ? "Active" : "Paused"}</button>
               <button type="button" data-del-rule="${rule.id}" class="text-xs text-slate-400 hover:text-rose-500 cursor-pointer">Delete</button>
             </div>
@@ -1943,7 +2003,7 @@
       };
       const visibleFeed = (state.feedSource === "cloud" ? state.feed.filter((j) => j.matched) : state.feed).slice().sort((a, b) => feedTimeVal(b) - feedTimeVal(a));
       jobFeedList.innerHTML = visibleFeed.length === 0
-        ? `<div class="md:col-span-2 text-xs text-slate-500 bg-slate-50 dark:bg-slate-950/60 rounded-xl p-6 text-center border border-dashed border-slate-200 dark:border-slate-800">No cloud matches for your rules yet — add a role above or check <strong>Portal Queue</strong>.</div>`
+        ? `<div class="md:col-span-2 bg-slate-50/80 dark:bg-slate-950/60 rounded-2xl p-6 text-center border border-dashed border-slate-200 dark:border-slate-800 space-y-2"><div class="text-2xl">📡</div><div class="text-xs font-semibold text-slate-700 dark:text-slate-200">No new cloud matches for your rules yet</div><div class="text-[11px] text-slate-500">Try adding a Remote/Any rule or check your Portal Queue.</div></div>`
         : visibleFeed.map((job) => {
           const feedDate = job.postedDate ? ` · Posted ${escapeHtml(job.postedDate)}` : (typeof job.postedHoursAgo === "number" ? ` · ${job.postedHoursAgo}h ago` : "");
           return `
@@ -1967,12 +2027,23 @@
       });
       portalQueueList.innerHTML = filteredPortals.length === 0
         ? `<div class="md:col-span-2 text-xs text-slate-500 bg-slate-50 dark:bg-slate-950/60 rounded-xl p-5 text-center border border-dashed border-slate-200 dark:border-slate-800">${state.portalQueue.length === 0 ? "No portal-only jobs waiting." : "No portals match this filter."}</div>`
-        : filteredPortals.map((item) => `
-          <div class="rounded-xl border border-amber-200 dark:border-amber-500/30 bg-amber-50/40 dark:bg-amber-500/5 p-4 flex flex-col justify-between gap-3">
+        : filteredPortals.map((item) => {
+          const pTs = item.postedAt ? (item.postedAt < 1e12 ? item.postedAt * 1000 : item.postedAt) : (item.postedDate ? Date.parse(item.postedDate) : Date.now());
+          const ageDays = Math.max(0, Math.floor((Date.now() - (pTs || Date.now())) / 86400000));
+          const ageLabel = ageDays === 0 ? "Today" : `${ageDays}d ago`;
+          const ageCls = ageDays <= 1 ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300" : (ageDays <= 6 ? "bg-sky-500/15 text-sky-700 dark:text-sky-300" : "bg-amber-500/15 text-amber-700 dark:text-amber-300");
+          const ms = Number(item.matchScore || 0);
+          const barCls = ms >= 80 ? "bg-emerald-500" : (ms >= 60 ? "bg-indigo-500" : "bg-amber-500");
+          return `
+          <div class="rounded-2xl border border-amber-200/80 dark:border-amber-500/30 bg-amber-50/40 dark:bg-amber-500/5 p-4 flex flex-col justify-between gap-3 hover:shadow-md transition-shadow">
             <div>
-              <div class="text-sm font-semibold text-slate-900 dark:text-white">${escapeHtml(item.title)}</div>
-              <div class="text-xs text-slate-500 mt-0.5">${escapeHtml(item.company)} · ${escapeHtml(item.region)}${item.postedDate ? ` · Posted ${escapeHtml(item.postedDate)}` : (typeof item.postedHoursAgo === "number" ? ` · ${item.postedHoursAgo}h ago` : "")}${item.salaryLpa ? ` · ₹${item.salaryLpa} LPA` : ""}${item.expLevel ? ` · ${escapeHtml(item.expLevel)} yrs` : ""}${item.matchScore ? ` · <span class="${item.matchScore >= (state.minMatchScore || 75) ? "text-emerald-600 dark:text-emerald-400" : "text-amber-600 dark:text-amber-400"} font-semibold">${item.matchScore}% Match</span>` : ""}</div>
-              <div class="text-[11px] text-indigo-600 dark:text-indigo-300 font-medium mt-1.5">Recommended CV: ${escapeHtml(item.cvName)}</div>
+              <div class="flex items-start justify-between gap-2">
+                <div class="text-sm font-semibold text-slate-900 dark:text-white">${escapeHtml(item.title)}</div>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0 ${ageCls}">${ageLabel}</span>
+              </div>
+              <div class="text-xs text-slate-500 mt-0.5">${escapeHtml(item.company)} · ${escapeHtml(item.region)}${item.salaryLpa ? ` · ₹${item.salaryLpa} LPA` : ""}${item.expLevel ? ` · ${escapeHtml(item.expLevel)} yrs` : ""}</div>
+              ${ms ? `<div class="mt-2 flex items-center gap-2"><div class="flex-1 h-1.5 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden"><div class="h-full ${barCls} rounded-full" style="width:${Math.min(100, ms)}%"></div></div><span class="text-[11px] font-bold ${ms >= (state.minMatchScore || 75) ? "text-emerald-600 dark:text-emerald-400" : "text-amber-600 dark:text-amber-400"}">${ms}%</span></div>` : ""}
+              <div class="text-[11px] text-indigo-600 dark:text-indigo-300 font-medium mt-1.5">Recommended CV: ${escapeHtml(item.cvName)}${item.matchedRule ? ` · <span class="text-slate-500 dark:text-slate-400">Matched: ${escapeHtml(item.matchedRule)}</span>` : ""}</div>
               <details class="mt-2 rounded-lg bg-white/70 dark:bg-slate-900/70 border border-slate-200/70 dark:border-slate-800 p-2.5 text-[11px] text-slate-600 dark:text-slate-300">
                 <summary class="font-semibold cursor-pointer select-none text-slate-800 dark:text-slate-200">Job Description &amp; Skills</summary>
                 <div class="mt-2 space-y-1">
@@ -1993,9 +2064,9 @@
               <a href="https://www.google.com/search?q=${encodeURIComponent('"' + item.company + '" ("HR" OR "Recruiter" OR "Talent Acquisition") site:linkedin.com/in')}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-sky-500/15 text-sky-700 dark:text-sky-300 text-xs font-semibold">Find HR ↗</a>
               <button type="button" data-copy-portal-cv="${item.id}" class="px-3 py-1.5 rounded-lg bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 text-xs font-semibold cursor-pointer">Copy Tailored CV</button>
               <button type="button" data-mark-portal="${item.id}" class="px-3 py-1.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold cursor-pointer">Mark Applied</button>
-              <button type="button" data-archive-portal="${item.id}" class="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-semibold cursor-pointer">Archive</button>
+              <button type="button" data-archive-portal="${item.id}" class="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-semibold cursor-pointer">Archive</button><button type="button" data-not-relevant="${item.id}" class="px-3 py-1.5 rounded-lg bg-rose-500/10 text-rose-600 dark:text-rose-300 text-xs font-semibold cursor-pointer">Not Relevant</button>
             </div>
-          </div>`).join("");
+          </div>`; }).join("");
 
       const archivedItems = state.archivedPortal || [];
       archivedPortalCount.textContent = String(archivedItems.length);
@@ -2040,9 +2111,32 @@
         ].map(([k, cls]) => `<span class="px-2.5 py-1 rounded-lg text-[11px] font-semibold ${cls}">${k}: ${counts[k] || 0}</span>`).join("");
       }
 
+      if (subTabPortalCount) subTabPortalCount.textContent = String((state.portalQueue || []).length);
+      if (subTabAppliedCount) subTabAppliedCount.textContent = String((state.applied || []).length);
+      if (subTabArchivedCount) subTabArchivedCount.textContent = String((state.archivedPortal || []).length);
+      if (portalSubSection) portalSubSection.classList.toggle("hidden", currentAppliedSubTab === "applied");
+      if (appliedHistorySection) appliedHistorySection.classList.toggle("hidden", currentAppliedSubTab !== "applied");
+      if (appliedViewToggleWrap) appliedViewToggleWrap.classList.toggle("hidden", currentAppliedSubTab !== "applied");
+      if (archivedPortalDetails) archivedPortalDetails.open = (currentAppliedSubTab === "archived");
+
       const filtered = state.applied.filter((a) => !appliedSearchTerm || `${a.title} ${a.company} ${a.cvName}`.toLowerCase().includes(appliedSearchTerm.toLowerCase()));
+      appliedList.className = currentAppliedView === "kanban" ? "grid grid-cols-1 md:grid-cols-4 gap-3" : "grid grid-cols-1 md:grid-cols-2 gap-3";
       appliedList.innerHTML = filtered.length === 0
-        ? `<div class="md:col-span-2 text-xs text-slate-500 bg-slate-50 dark:bg-slate-950/60 rounded-xl p-5 text-center border border-dashed border-slate-200 dark:border-slate-800">No applications logged yet.</div>`
+        ? `<div class="md:col-span-4 bg-slate-50 dark:bg-slate-950/60 rounded-2xl p-6 text-center border border-dashed border-slate-200 dark:border-slate-800 space-y-2"><div class="text-2xl">🚀</div><div class="text-xs font-semibold text-slate-700 dark:text-slate-200">No applications logged yet</div><div class="text-[11px] text-slate-500">Auto-applied and manually marked jobs will appear here.</div></div>`
+        : currentAppliedView === "kanban"
+        ? ["Applied", "Shortlisted", "Interview", "Offer"].map((col) => {
+            const colItems = filtered.filter((a) => (a.status || "Applied") === col);
+            return `<div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/60 p-3 space-y-2">
+              <div class="flex items-center justify-between text-xs font-bold text-slate-800 dark:text-slate-100 pb-1.5 border-b border-slate-200 dark:border-slate-800"><span>${col}</span><span class="px-2 py-0.5 rounded-full bg-indigo-500/15 text-indigo-600 dark:text-indigo-300 text-[10px]">${colItems.length}</span></div>
+              ${colItems.length === 0 ? `<div class="text-[11px] text-slate-400 py-3 text-center">Empty</div>` : colItems.map((app) => `<div class="rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-2.5 space-y-1.5 shadow-sm">
+                <div class="text-xs font-semibold text-slate-900 dark:text-white truncate">${escapeHtml(app.title)}</div>
+                <div class="text-[11px] text-slate-500 truncate">${escapeHtml(app.company)}</div>
+                <select data-status-applied="${app.id}" class="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-2 py-1 text-[10px] font-semibold">
+                  ${["Applied","Shortlisted","Interview","Offer","Rejected"].map((s) => `<option value="${s}" ${(app.status || "Applied") === s ? "selected" : ""}>${s}</option>`).join("")}
+                </select>
+              </div>`).join("")}
+            </div>`;
+          }).join("")
         : filtered.map((app) => {
           const appliedMs = app.appliedAt ? (app.appliedAt < 1e12 ? app.appliedAt * 1000 : app.appliedAt) : Date.now();
           const daysOld = Math.max(0, Math.floor((Date.now() - appliedMs) / 86400000));
@@ -2068,6 +2162,8 @@
               <div><strong class="text-slate-800 dark:text-slate-100">Experience Required:</strong> ${escapeHtml(app.expLevel ? `${app.expLevel} yrs` : "Not specified")}</div>
               <div><strong class="text-slate-800 dark:text-slate-100">Skills Required:</strong> ${escapeHtml(app.skills || "See job posting")}</div>
               ${app.summary ? `<div><strong class="text-slate-800 dark:text-slate-100">Job Details:</strong> ${escapeHtml(app.summary)}</div>` : ""}
+              ${app.tailoredCvText ? `<div class="pt-1.5 border-t border-slate-200 dark:border-slate-800"><strong class="text-indigo-600 dark:text-indigo-300">Tailored CV Highlights:</strong><div class="whitespace-pre-line mt-0.5">${escapeHtml(app.tailoredCvText)}</div></div>` : ""}
+              ${app.coverNote ? `<div class="pt-1.5 border-t border-slate-200 dark:border-slate-800"><strong class="text-emerald-600 dark:text-emerald-300">Cover Letter Sent:</strong><div class="whitespace-pre-line mt-0.5">${escapeHtml(app.coverNote)}</div></div>` : ""}
             </div>
             <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-100 dark:border-slate-800/80">
               <select data-status-applied="${app.id}" class="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-2 py-1 text-[11px] font-semibold text-slate-800 dark:text-slate-200">
@@ -2329,7 +2425,50 @@
     closeNotifDrawerBtn.addEventListener("click", () => notifDrawer.classList.add("hidden"));
     notifDrawer.addEventListener("click", (e) => { if (e.target === notifDrawer) notifDrawer.classList.add("hidden"); });
     recheckFromNotifBtn.addEventListener("click", () => { notifDrawer.classList.add("hidden"); checkForNewJobs(); });
-    clearNotifBtn.addEventListener("click", () => { state.notifications = []; persistCurrentUser(); render(); });
+    clearNotifBtn.addEventListener("click", () => { state.notifications = []; state.notifReadCount = 0; persistCurrentUser(); render(); });
+    if (markReadNotifBtn) markReadNotifBtn.addEventListener("click", () => { state.notifReadCount = state.notifications.length; persistCurrentUser(); render(); showToast("Marked Read ✓", "Notification badge cleared.", true); });
+    if (accentColorPicker) accentColorPicker.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-accent-pick]");
+      if (!btn) return;
+      state.accentTheme = btn.dataset.accentPick;
+      applyTheme(); persistCurrentUser();
+      showToast("Theme Updated ✓", `Switched accent color to ${btn.textContent}.`, true);
+    });
+    if (appliedSubTabs) appliedSubTabs.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-subtab]");
+      if (!btn) return;
+      currentAppliedSubTab = btn.dataset.subtab;
+      appliedSubTabs.querySelectorAll("[data-subtab]").forEach((b) => {
+        const active = b.dataset.subtab === currentAppliedSubTab;
+        b.className = "px-3.5 py-1.5 rounded-lg text-xs font-semibold cursor-pointer " + (active ? "bg-white dark:bg-indigo-600 text-slate-900 dark:text-white shadow-sm" : "text-slate-600 dark:text-slate-400");
+      });
+      render();
+    });
+    if (appliedViewToggleWrap) appliedViewToggleWrap.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-appview]");
+      if (!btn) return;
+      currentAppliedView = btn.dataset.appview;
+      appliedViewToggleWrap.querySelectorAll("[data-appview]").forEach((b) => {
+        const active = b.dataset.appview === currentAppliedView;
+        b.className = "px-3 py-1 rounded-lg text-[11px] font-semibold cursor-pointer " + (active ? "bg-white dark:bg-indigo-600 text-slate-900 dark:text-white shadow-sm" : "text-slate-600 dark:text-slate-400");
+      });
+      render();
+    });
+    if (rulesList) rulesList.addEventListener("change", (e) => {
+      const regSel = e.target.closest("[data-edit-rule-region]");
+      const cvSel = e.target.closest("[data-edit-rule-cv]");
+      if (regSel) {
+        const r = state.rules.find((x) => x.id === regSel.dataset.editRuleRegion);
+        if (r) { r.region = regSel.value; persistCurrentUser(); render(); showToast("Rule Updated ✓", `City updated to ${r.region}.`, true); }
+      } else if (cvSel) {
+        const r = state.rules.find((x) => x.id === cvSel.dataset.editRuleCv);
+        if (r) { r.cvId = cvSel.value; persistCurrentUser(); render(); showToast("Rule Updated ✓", "Assigned CV updated.", true); }
+      }
+    });
+    if (scrollTopBtn) {
+      window.addEventListener("scroll", () => scrollTopBtn.classList.toggle("hidden", window.scrollY < 320));
+      scrollTopBtn.addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
+    }
 
     checkJobsBtn.addEventListener("click", () => { secondsLeft = state.intervalSec; checkForNewJobs(); });
     schedulerToggle.addEventListener("click", () => {
@@ -2547,6 +2686,19 @@
         if (item) copyTextSafe(item.coverNote || buildCoverNote(item), "Cover letter");
         return;
       }
+      const notRelBtn = e.target.closest("[data-not-relevant]");
+      if (notRelBtn) {
+        const idx = state.portalQueue.findIndex((x) => x.id === notRelBtn.dataset.notRelevant);
+        if (idx !== -1) {
+          const item = state.portalQueue.splice(idx, 1)[0];
+          state.clearedKeys = state.clearedKeys || [];
+          if (item.url) state.clearedKeys.push(item.url);
+          state.archivedPortal.unshift(item);
+          persistCurrentUser(); render();
+          showToast("Removed ✓", "Marked not relevant and hidden from future scans.", true);
+        }
+        return;
+      }
       const archiveBtn = e.target.closest("[data-archive-portal]");
       if (archiveBtn) {
         const pid = archiveBtn.getAttribute("data-archive-portal");
@@ -2654,6 +2806,17 @@
       }
     });
 
+    if (clearStalePortalBtn) clearStalePortalBtn.addEventListener("click", () => {
+      const cutoff = Date.now() - 14 * 86400000;
+      const before = state.portalQueue.length;
+      state.portalQueue = state.portalQueue.filter((it) => {
+        const ts = it.postedAt ? (it.postedAt < 1e12 ? it.postedAt * 1000 : it.postedAt) : (it.postedDate ? Date.parse(it.postedDate) : Date.now());
+        return !ts || ts >= cutoff;
+      });
+      const removed = before - state.portalQueue.length;
+      if (removed > 0) { persistCurrentUser(); render(); showToast("Cleaned Up ✓", `Removed ${removed} old portal card(s) (>14 days).`, true); }
+      else { showToast("All Fresh ✓", "No portal cards older than 14 days found.", false); }
+    });
     clearPortalBtn.addEventListener("click", () => {
       const removedUrls = new Set((state.portalQueue || []).map((p) => p.url).filter(Boolean));
       const removedKeys = new Set((state.portalQueue || []).map((p) => `${(p.title || "").toLowerCase()}|${(p.company || "").toLowerCase()}`));
